@@ -63,6 +63,16 @@ CSS = b"""
 .arrow {
     color: #43c35a;
     font-size: 15px;
+    background: transparent;
+    background-image: none;
+    border: none;
+    box-shadow: none;
+    padding: 0 4px;
+    min-width: 0;
+    min-height: 0;
+}
+.arrow:hover {
+    color: #6ee387;
 }
 .rate-footer {
     color: #6b7280;
@@ -243,14 +253,20 @@ class ConversorApp:
 
         row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
 
-        ars_col, self.ars_entry = self._build_field("Pesos (ARS)")
-        arrow = Gtk.Label(label="⇄")
+        self.ars_col, self.ars_entry = self._build_field("Pesos (ARS)")
+        arrow = Gtk.Button(label="⇄")
+        arrow.set_relief(Gtk.ReliefStyle.NONE)
+        arrow.set_focus_on_click(False)
+        arrow.set_tooltip_text("Invertir orden (pesos ↔ dólares)")
         arrow.get_style_context().add_class("arrow")
-        usd_col, self.usd_entry = self._build_field("Dólares (USD)")
+        arrow.connect("clicked", self._on_swap_clicked)
+        self.usd_col, self.usd_entry = self._build_field("Dólares (USD)")
 
-        row.pack_start(ars_col, False, False, 0)
+        self.row = row
+        self._swapped = False
+        row.pack_start(self.ars_col, False, False, 0)
         row.pack_start(arrow, False, False, 0)
-        row.pack_start(usd_col, False, False, 0)
+        row.pack_start(self.usd_col, False, False, 0)
 
         self.footer_label = Gtk.Label(label="")
         self.footer_label.get_style_context().add_class("rate-footer")
@@ -271,6 +287,15 @@ class ConversorApp:
 
         self.window = win
         self._recalc_from_ars()
+
+    def _on_swap_clicked(self, _button):
+        self._swapped = not self._swapped
+        first, second = (self.usd_col, self.ars_col) if self._swapped else (self.ars_col, self.usd_col)
+        self.row.reorder_child(first, 0)
+        self.row.reorder_child(second, 2)
+        active_entry = self.usd_entry if self._swapped else self.ars_entry
+        active_entry.grab_focus()
+        active_entry.select_region(0, -1)
 
     def _build_field(self, label_text):
         col = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
