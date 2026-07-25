@@ -1,0 +1,12 @@
+[Desktop Entry]
+Encoding=UTF-8
+Version=0.9.4
+Type=Application
+Name=Conversor ARS/USD
+Comment=Conversor de pesos a dólares en la bandeja del sistema
+Exec=python3 /home/TU_USUARIO/conversor-tray/conversor.py
+OnlyShowIn=XFCE;
+RunHook=0
+StartupNotify=false
+Terminal=false
+Hidden=false
