@@ -96,7 +96,7 @@ class ConversorApp(rumps.App):
         self.ars_label = make_label(NSMakeRect(14, 62, 110, 16), "Pesos (ARS)")
         self.usd_label = make_label(NSMakeRect(150, 62, 110, 16), "Dólares (USD)")
 
-        self.ars_entry = make_entry(NSMakeRect(14, 36, 100, 22), "1000.00")
+        self.ars_entry = make_entry(NSMakeRect(14, 36, 100, 22), "1.000")
         self.usd_entry = make_entry(NSMakeRect(150, 36, 100, 22), "0.00")
 
         self.swap_btn = NSButton.alloc().initWithFrame_(NSMakeRect(122, 34, 28, 24))
@@ -133,7 +133,7 @@ class ConversorApp(rumps.App):
             return
         self._updating = True
         try:
-            val = self._parse(self.ars_entry.stringValue())
+            val = self._parse_ars(self.ars_entry.stringValue())
             if val is not None and self.rate:
                 self.usd_entry.setStringValue_("%.2f" % (val / self.rate))
         finally:
@@ -146,7 +146,7 @@ class ConversorApp(rumps.App):
         try:
             val = self._parse(self.usd_entry.stringValue())
             if val is not None and self.rate:
-                self.ars_entry.setStringValue_("%.2f" % (val * self.rate))
+                self.ars_entry.setStringValue_(self._format_ars(val * self.rate))
         finally:
             self._updating = False
 
@@ -157,6 +157,20 @@ class ConversorApp(rumps.App):
             return float(text)
         except ValueError:
             return None
+
+    @staticmethod
+    def _parse_ars(text):
+        """Pesos: punto como separador de miles, coma como decimal (formato AR)."""
+        text = str(text).strip().replace(".", "").replace(",", ".")
+        try:
+            return float(text)
+        except ValueError:
+            return None
+
+    @staticmethod
+    def _format_ars(value):
+        """9120000 -> '9.120.000' (sin decimales, separador de miles con punto)."""
+        return f"{value:,.0f}".replace(",", ".")
 
     # ─── Swap (click en ⇄) ───────────────────────────
     def swapClicked_(self, sender):

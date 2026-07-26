@@ -281,7 +281,7 @@ class ConversorApp:
         outer.add(vbox)
         win.add(outer)
 
-        self.ars_entry.set_text("1000.00")
+        self.ars_entry.set_text("1.000")
         self.ars_entry.connect("changed", self._on_ars_changed)
         self.usd_entry.connect("changed", self._on_usd_changed)
 
@@ -338,12 +338,26 @@ class ConversorApp:
         except ValueError:
             return None
 
+    @staticmethod
+    def _parse_ars(text):
+        """Pesos: punto como separador de miles, coma como decimal (formato AR)."""
+        text = text.strip().replace(".", "").replace(",", ".")
+        try:
+            return float(text)
+        except ValueError:
+            return None
+
+    @staticmethod
+    def _format_ars(value):
+        """9120000 -> '9.120.000' (sin decimales, separador de miles con punto)."""
+        return f"{value:,.0f}".replace(",", ".")
+
     def _on_ars_changed(self, entry):
         if self._updating:
             return
         self._updating = True
         try:
-            val = self._parse_number(entry.get_text())
+            val = self._parse_ars(entry.get_text())
             if val is not None and self.rate:
                 self.usd_entry.set_text(f"{val / self.rate:.2f}")
         finally:
@@ -356,7 +370,7 @@ class ConversorApp:
         try:
             val = self._parse_number(entry.get_text())
             if val is not None and self.rate:
-                self.ars_entry.set_text(f"{val * self.rate:.2f}")
+                self.ars_entry.set_text(self._format_ars(val * self.rate))
         finally:
             self._updating = False
 
